@@ -1,0 +1,141 @@
+{
+  "videos": [
+    {
+      "file": "Ask_an_Astronaut-_Post_a_Video_Response!.webm",
+      "seconds": 6.35,
+      "status": "indexed",
+      "id": "d0687fd37cbd9ba5e9066528",
+      "fragments": 6,
+      "relations": 0,
+      "chat": null,
+      "embed": "minilm-mean-v1:452d4ed0d2445115ddfeb145e7e96f6f5df370e45656a700ff750a4dde3d84d6"
+    },
+    {
+      "file": "Desayuno_espacial.webm",
+      "seconds": 30.6,
+      "status": "indexed",
+      "id": "6f977da781ff7729131f310b",
+      "fragments": 63,
+      "relations": 0,
+      "chat": null,
+      "embed": "minilm-mean-v1:452d4ed0d2445115ddfeb145e7e96f6f5df370e45656a700ff750a4dde3d84d6"
+    },
+    {
+      "file": "Peanut_Butter_and_Jelly_in_Space.webm",
+      "seconds": 7.43,
+      "status": "indexed",
+      "id": "daf29ffe94130b4479265190",
+      "fragments": 20,
+      "relations": 0,
+      "chat": null,
+      "embed": "minilm-mean-v1:452d4ed0d2445115ddfeb145e7e96f6f5df370e45656a700ff750a4dde3d84d6"
+    }
+  ],
+  "semantic": {
+    "¿Cómo se hace un bocadillo de crema de cacahuete?": [
+      [
+        "Desayuno_espacial",
+        48.0
+      ],
+      [
+        "Desayuno_espacial",
+        41.0
+      ],
+      [
+        "Desayuno_espacial",
+        54.0
+      ]
+    ],
+    "¿Cómo enviar preguntas al astronauta?": [
+      [
+        "Ask_an_Astronaut-_Post_a_Video_Response!",
+        0.0
+      ],
+      [
+        "Ask_an_Astronaut-_Post_a_Video_Response!",
+        34.34
+      ],
+      [
+        "Ask_an_Astronaut-_Post_a_Video_Response!",
+        23.5
+      ]
+    ],
+    "What does she drink in the morning?": [
+      [
+        "Desayuno_espacial",
+        77.0
+      ],
+      [
+        "Desayuno_espacial",
+        221.0
+      ],
+      [
+        "Desayuno_espacial",
+        70.0
+      ]
+    ],
+    "¿Qué se utiliza en vez de pan para los sándwiches?": [
+      [
+        "Peanut_Butter_and_Jelly_in_Space",
+        23.8
+      ],
+      [
+        "Peanut_Butter_and_Jelly_in_Space",
+        19.4
+      ],
+      [
+        "Desayuno_espacial",
+        500.0
+      ]
+    ],
+    "¿Cómo se configura Kubernetes?": [],
+    "¿Cuál es la capital de Noruega?": []
+  },
+  "lexical": {
+    "¿Cómo se hace un bocadillo de crema de cacahuete?": [
+      [
+        "Desayuno_espacial",
+        41.0
+      ],
+      [
+        "Desayuno_espacial",
+        48.0
+      ],
+      [
+        "Desayuno_espacial",
+        54.0
+      ]
+    ],
+    "¿Cómo enviar preguntas al astronauta?": [],
+    "What does she drink in the morning?": [
+      [
+        "Peanut_Butter_and_Jelly_in_Space",
+        46.32
+      ],
+      [
+        "Peanut_Butter_and_Jelly_in_Space",
+        49.8
+      ],
+      [
+        "Peanut_Butter_and_Jelly_in_Space",
+        36.96
+      ]
+    ],
+    "¿Qué se utiliza en vez de pan para los sándwiches?": [
+      [
+        "Desayuno_espacial",
+        353.0
+      ],
+      [
+        "Desayuno_espacial",
+        500.0
+      ],
+      [
+        "Desayuno_espacial",
+        524.0
+      ]
+    ],
+    "¿Cómo se configura Kubernetes?": [],
+    "¿Cuál es la capital de Noruega?": []
+  }
+}

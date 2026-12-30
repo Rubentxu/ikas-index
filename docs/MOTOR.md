@@ -144,3 +144,15 @@ python3 benchmark.py transcripcion.txt
 ```
 
 El glosario es opcional, de castellano a inglés y específico de gráficos. Exporta una ruta absoluta en el cliente MCP. Para repetir la evaluación sin modelos, elimina IK_CHAT e IK_EMBED del entorno. El script usa una base temporal nueva. La distribución incluye resultados y consultas, sin audio ni subtítulos del autor.
+
+## Modelos locales de 0.5
+
+El asistente prepara Systran/faster-whisper-base y Xenova/paraphrase-multilingual-MiniLM-L12-v2 en el entorno del motor. El paquete básico sigue sin necesitar estas dependencias. Para un entorno propio instala los extras audio y semantic. IK_WHISPER acepta la ruta del modelo CTranslate2. IK_ONNX acepta un directorio con tokenizer.json y model_quantized.onnx de ese MiniLM. IK_EMBED tiene prioridad. IK_ONNX vacío permite comparar con búsqueda léxica si tampoco se configura IK_EMBED. Cada índice guarda la huella del codificador. Reconstruye las fuentes si cambias de modelo.
+
+Para un servidor llama.cpp compatible con JSON Schema, define IK_URL=http://127.0.0.1:8893/v1, IK_CHAT con el alias real e IK_SCHEMA=1. Otros gateways pueden necesitar el valor predeterminado sin esquema estricto. Arranca Obsidian con esas variables si usas el plugin. El modelo de chat se instala por separado. Sin él puedes buscar y citar.
+
+La operación translate toma el ID y el número n que devuelve search. Devuelve la transcripción, los tiempos y la traducción sin escribir en SQLite.
+
+```bash
+echo '{"id":"ID_DE_LA_FUENTE","n":0,"language":"español"}' | ikas-index call translate
+```

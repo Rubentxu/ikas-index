@@ -1,0 +1,95 @@
+{
+  "client": "1.29.0",
+  "profiles": {
+    "compact-read": {
+      "version": "0.5.0",
+      "protocol": "2025-11-25",
+      "listed": 5,
+      "known": 24,
+      "unlisted_changes": []
+    },
+    "compact-curate": {
+      "version": "0.5.0",
+      "protocol": "2025-11-25",
+      "listed": 7,
+      "known": 26,
+      "unlisted_changes": []
+    },
+    "full-curate": {
+      "version": "0.5.0",
+      "protocol": "2025-11-25",
+      "listed": 30,
+      "known": 30,
+      "unlisted_changes": []
+    },
+    "full-read": {
+      "version": "0.5.0",
+      "protocol": "2025-11-25",
+      "listed": 24,
+      "known": 24,
+      "unlisted_changes": []
+    }
+  },
+  "checks": {
+    "compact-read_private_absent": true,
+    "demo_72s": true,
+    "propose_denied": true,
+    "negative_control": true,
+    "invalid_type_k": true,
+    "invalid_limit": true,
+    "chain_context": true,
+    "video_455s": true,
+    "video_context": true,
+    "compact-curate_private_absent": true,
+    "proposal_created": true,
+    "proposal_idempotent": true,
+    "recipe_write_denied": true,
+    "non_youtube_denied": true,
+    "full-curate_private_absent": true,
+    "proposal_persisted": true,
+    "watch_match": true,
+    "invalid_segment_denied": true,
+    "resolve_denied": true,
+    "full-read_private_absent": true,
+    "bookmark_persisted": true,
+    "watch_persisted": true,
+    "proposal_denied_full_read": true,
+    "discovery_consistent": true,
+    "missing_reference_actionable": true,
+    "invalid_step_actionable": true,
+    "consistent_missing_id": true,
+    "describe_recovery": true
+  },
+  "diagnostics": {
+    "empty_reference": {
+      "error": "Paso 1: Referencia 0.0.id sin resultado. Comprueba los resultados del paso anterior."
+    },
+    "invalid_recipe": {
+      "error": "Paso 0: Se requiere op y un objeto args opcional"
+    },
+    "video_timestamps": [
+      447.0,
+      455.0,
+      462.0
+    ],
+    "watch_compact_curate": {
+      "error": "Herramienta no disponible"
+    },
+    "watch_recipe_compact_curate": {
+      "error": "Paso 0: Las recetas admiten solo lecturas simples"
+    },
+    "unknown_id_fragments": {
+      "error": "Vídeo desconocido"
+    },
+    "unknown_id_show": {
+      "error": "Vídeo desconocido"
+    },
+    "unknown_operation": {
+      "error": "Operación desconocida: inexistente. Consulta discover."
+    }
+  },
+  "summary": {
+    "passed": 28,
+    "total": 28
+  }
+}

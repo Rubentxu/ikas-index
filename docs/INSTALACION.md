@@ -1,12 +1,20 @@
 # Instalación de Ikas Index en Linux
 
+## Asistente de escritorio
+
+1. Cierra Obsidian, extrae el ZIP completo y abre Instalar.py con Python. Si se abre como texto, elige «Ejecutar como programa» o ejecuta `python3 Instalar.py`. Necesitas Python 3.12+, Tk, venv y SQLite FTS5. En Debian con Python compatible los paquetes son python3-tk y python3-venv.
+2. Elige la carpeta de la bóveda que contiene .obsidian. El asistente busca las bóvedas registradas sin leer las notas. Si no aparece, pulsa «Buscar carpeta».
+3. Para texto y subtítulos deja la casilla vacía. Para audio y búsqueda multilingüe márcala al instalar o actualizar. Equivale a añadir `--models` a install.sh. Requiere Internet durante la preparación, unos 272 MiB de pesos más las dependencias binarias compatibles de PyPI. Se verifican seis SHA-256 y se prueban los dos modelos antes de cambiar el motor. Si falla, reintenta en modo básico. El motor es compartido. Al actualizar sin marcar se vuelve al modo básico. Los índices antiguos requieren reconstruir cada fuente con rebuild para añadir vectores.
+4. Pulsa «Instalar o actualizar». Tras la comprobación abre Obsidian, activa el plugin en Ajustes → Plugins de la comunidad y abre Conexión. Para volver a la versión anterior cierra Obsidian y pulsa «Restaurar anterior». Esto no revierte cambios de tus notas o índices.
+5. Los resúmenes y traducciones necesitan IK_CHAT en el entorno de Obsidian. La descarga de vídeos de YouTube necesita además FFmpeg y está sujeta al acceso que permita el sitio. No hace falta para abrir un archivo WebM local.
+
 ## Qué descargar
 
 | Si quieres… | Elige |
 |---|---|
-| Probar el plugin por primera vez | Ikas-Index-0.4.0.zip, que incluye motor, instalador y plugin |
-| Usar solo la CLI, el SDK o MCP | ikas_index-0.4.0-py3-none-any.whl |
-| Instalar el plugin manualmente con el motor 0.4.0 ya disponible | ikas-index-obsidian-0.4.0.zip |
+| Probar el plugin por primera vez | Ikas-Index-0.5.0.zip, que incluye motor, instalador y plugin |
+| Usar solo la CLI, el SDK o MCP | ikas_index-0.5.0-py3-none-any.whl |
+| Instalar el plugin manualmente con el motor 0.5.0 ya disponible | ikas-index-obsidian-0.5.0.zip |
 
 El plugin es para Obsidian de escritorio desde la versión indicada en manifest.json. Este instalador se dirige a Linux con Bash, Python 3.12 o posterior, venv con pip y SQLite con FTS5. Para el ZIP completo puedes instalar el motor básico sin descargar dependencias. Activa los plugins de la comunidad únicamente si confías en el código. Los plugins de escritorio tienen acceso a los archivos del equipo.
 
@@ -16,8 +24,8 @@ El plugin es para Obsidian de escritorio desde la versión indicada en manifest.
 2. Descarga el ZIP completo y SHA256SUMS de la misma versión. Comprueba el ZIP antes de extraerlo. Si la suma difiere, detente. Los hashes permiten detectar corrupción y cambios. No autentican al editor si sustituyen ambos archivos.
 
 ```bash
-grep '  Ikas-Index-0.4.0.zip$' SHA256SUMS | sha256sum -c - &&
-unzip Ikas-Index-0.4.0.zip
+grep '  Ikas-Index-0.5.0.zip$' SHA256SUMS | sha256sum -c - &&
+unzip Ikas-Index-0.5.0.zip
 ```
 
 3. Entra en la carpeta extraída. Usa la ruta real de tu vault, con comillas.
@@ -61,7 +69,7 @@ En una carpeta que contenga el wheel de la distribución:
 ```bash
 python3 -m venv "$HOME/.local/share/ikas-index/venv"
 V="$HOME/.local/share/ikas-index/venv/bin"
-"$V/python" -m pip install --no-index --no-deps ./ikas_index-0.4.0-py3-none-any.whl
+"$V/python" -m pip install --no-index --no-deps ./ikas_index-0.5.0-py3-none-any.whl
 "$V/ikas-index" doctor
 "$V/ikas-index" discover
 ```

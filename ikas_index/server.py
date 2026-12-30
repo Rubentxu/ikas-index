@@ -26,7 +26,7 @@ def dispatch(ops, msg):
             if ver in ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
             else "2025-06-18",
             capabilities={"tools": {}},
-            serverInfo=dict(name="ikas-index", version="0.4.0"),
+            serverInfo=dict(name="ikas-index", version="0.5.0"),
         )
     elif method == "ping":
         reply["result"] = {}

@@ -3,9 +3,19 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from .encoder import configured
+
+
+def executable(name):
+    bundled = Path(sys.prefix) / "bin" / name
+    if name == "yt-dlp" and bundled.is_file():
+        return str(bundled)
+    return shutil.which(name)
 
 
 def run(*args):
@@ -20,7 +30,7 @@ def run(*args):
         ]
         if shutil.which("node"):
             opts += ["--js-runtimes", "node"]
-        args = [args[0], *opts, *args[1:]]
+        args = [executable("yt-dlp") or args[0], *opts, *args[1:]]
     proc = subprocess.run(args, capture_output=True, text=True, timeout=3600)
     if proc.returncode:
         err = proc.stderr.lower()
@@ -100,7 +110,7 @@ def transcribe(path):
     from faster_whisper import WhisperModel
 
     model = WhisperModel(
-        os.getenv("IK_WHISPER", "turbo"),
+        os.getenv("IK_WHISPER", configured("whisper") or "turbo"),
         device=os.getenv("IK_DEVICE", "cpu"),
         compute_type=os.getenv("IK_COMPUTE", "int8"),
         local_files_only=True,

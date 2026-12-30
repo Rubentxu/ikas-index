@@ -1,10 +1,14 @@
-# Ikas Index 0.4.0
+# Ikas Index 0.5.0
 
 Biblioteca local consultable desde Obsidian, CLI, SDK Python y MCP. Guarda las fuentes en SQLite. Elige qué fragmentos pasan a tus notas. Los agentes pueden preparar propuestas y el usuario decide qué insertar.
 
 [Guía de instalación y actualización](docs/INSTALACION.md) · [Qué funciona y qué falta](docs/ALCANCE.md) · [Resultados de escritorio y agentes](docs/PRUEBAS.md)
 
 ## Instalación en Linux
+
+Descomprime **Ikas-Index-0.5.0.zip** y abre **Instalar.py** con Python 3 y Tk. Elige la carpeta de tus notas y pulsa **Instalar o actualizar**. El modo básico funciona sin red. La casilla opcional instala Whisper Base y MiniLM para importar multimedia local y buscar entre idiomas. Para generar resúmenes o traducciones hace falta configurar por separado un modelo de conversación local. [Resultados y límites de los modelos](evidence/0.5/README.md).
+
+### Instalación por terminal
 
 Necesitas Python 3.12 o posterior con venv, SQLite con FTS5 y Obsidian de escritorio 1.8.7 o posterior. Prueba primero en un vault de ensayo. Desde la distribución descomprimida, en la carpeta que contiene este README, ejecuta
 

@@ -14,6 +14,7 @@ READ = {
     "locate": "Busca capítulos",
     "graph": "Menciones y relaciones",
     "ask": "Devuelve citas y, si hay modelo, afirmaciones",
+    "translate": "Traduce un fragmento con el modelo local y conserva original y tiempos",
     "search": "Busca fragmentos con tiempos",
     "note": "Genera Markdown sin escribir en disco",
 }
@@ -93,7 +94,7 @@ class Operations:
     def discover(self):
         """Lista operaciones, permisos y ejemplos sin volcar datos del usuario."""
         return dict(
-            version="0.4.0",
+            version="0.5.0",
             scope=self.scope,
             operations=sorted(self.methods),
             example=[

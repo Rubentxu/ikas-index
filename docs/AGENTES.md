@@ -49,3 +49,7 @@ Se trata de un DSL de consultas. No evalúa Python o JavaScript arbitrario. Para
 | Insertar evidencia | propose → pending → confirmar en el editor |
 
 Los resultados con via son vecinos de grafo. Una etiqueta de capítulo solo orienta. Las citas de ask se cotejan por subcadena pero la inferencia requiere revisión. El modelo puede equivocarse y hay que contrastar el pasaje antes de incorporarlo.
+
+## Migración 0.5
+
+Usa describe para consultar translate. Conserva id, n, start, end y body en la respuesta y marca verified_translation=false. En ask el modo cited reemplaza a grounded. text contiene el pasaje original. quote es una subcadena literal y source sigue contando desde 1. La interpretación es una hipótesis del modelo en interpretation. No la cites como hecho. Si el modelo no entrega una cita utilizable, examina sources en modo extracts. El perfil compacto ofrece estas operaciones mediante execute.

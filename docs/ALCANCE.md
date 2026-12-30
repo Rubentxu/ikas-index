@@ -2,7 +2,7 @@
 
 El punto de partida es 0.3.0. Conservamos la base SQLite y el motor de consultas sin introducir otro servicio ni otro editor. Las tablas de estudio, cola y notas se crean de forma aditiva. El SDK de Obsidian se usa en TypeScript para la interacción con el editor. El núcleo sigue siendo Python.
 
-| Necesidad | Implementación en 0.4.0 | Límite o prueba pendiente |
+| Necesidad | Implementación en 0.5.0 | Límite o prueba pendiente |
 |---|---|---|
 | Captura rápida | Selección de enlace, inspección, cola y archivos locales | Web Clipper puede guardar Markdown en la carpeta autorizada. Sin extensión de navegador propia ni lector RSS. |
 | Evitar costes de descarga | Caché, capítulos, preferencia opcional por subtítulos | Sin estimador de costes ni retranscripción selectiva. La autenticación de YouTube puede impedir la adquisición. |
@@ -14,7 +14,7 @@ El punto de partida es 0.3.0. Conservamos la base SQLite y el motor de consultas
 | Novedad | compare ordena vocabulario compartido y exclusivo. review distingue visto, guardado y oculto | No infiere conocimientos dominados ni contradicciones. |
 | Preguntas persistentes | Tareas abiertas con interrogación, listas numeradas, callouts, etiquetas, fechas e identificadores, suscripción y digest de pasajes pendientes | Recálculo bajo demanda. Sin notificaciones push. |
 | Síntesis | Resumen, entidades y respuestas con referencias cuando se conecta un modelo | Sin evaluación de actualidad, verificación externa ni combinación automática de conclusiones. |
-| Idiomas | Glosario opcional y proveedor local de embeddings | Sin traducción automática. El glosario de gráficos se evaluó en un vídeo conocido. |
+| Idiomas | Glosario, MiniLM local y traducción de fragmentos con IK_CHAT | La traducción puede cambiar el significado. El glosario de gráficos se evaluó en un vídeo conocido. |
 | Escucha | Voz local española del navegador embebido si está disponible | No se ha probado la disponibilidad de voces en Electron. Sin generación de podcast. |
 | Repaso | Tarjetas con evidencia y calendario de repaso simple | Sin sincronización Anki ni algoritmo FSRS. |
 | Evidencia visual | frames ID ARCHIVO detecta frases indicativas y extrae imágenes puntuales con FFmpeg | No analiza imágenes, no aplica OCR ni distingue cambios de escena. El usuario debe asociar el vídeo correcto. |

@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ikas-index"
-version = "0.4.0"
+version = "0.5.0"
 requires-python = ">=3.12"
 description = "Índice local de vídeos con consultas y citas temporales"
 
 [project.optional-dependencies]
-audio = ["yt-dlp", "faster-whisper>=1.1"]
+audio = ["yt-dlp", "faster-whisper==1.2.1", "av==16.1.0"]
+semantic = ["numpy", "onnxruntime", "tokenizers"]
 
 [project.scripts]
 ikas-index = "ikas_index.__main__:main"

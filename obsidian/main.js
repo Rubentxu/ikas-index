@@ -317,7 +317,7 @@ var Panel = class extends import_obsidian.Modal {
       const r = await this.run("ask", { question: this.query.value });
       this.clear();
       for (const c of r.claims || [])
-        this.result.createEl("p", { text: c.text + " [" + c.source + "]" });
+        this.result.createEl("p", { text: "Interpretaci\xF3n sin verificar [" + c.source + "] \xB7 " + (c.interpretation || c.text) });
       this.refs(r.sources);
       for (const h of r.chapters || [])
         this.result.createEl("a", { text: h.label, href: h.url });
@@ -390,6 +390,10 @@ var Panel = class extends import_obsidian.Modal {
       const bar = a.createDiv("ik-row");
       if (r.url) bar.createEl("a", { text: "Abrir fuente", href: r.url });
       const args = { id: r.id, n: r.n };
+      button(bar, "Traducir", async () => {
+        const translated = await this.run("translate", args);
+        a.createEl("p", { text: "Traducci\xF3n autom\xE1tica sin verificar \xB7 " + translated.translation });
+      });
       button(bar, "Citar", async () => {
         const receipt = await this.run("propose", args);
         if (receipt.status !== "pending")

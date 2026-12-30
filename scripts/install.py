@@ -60,7 +60,7 @@ def probe(bin_dir, expected=None):
         return result["version"]
 
 
-def stage_engine(version):
+def stage_engine(version, models=False):
     wheels = ROOT / "wheel"
     wheel = f"ikas_index-{version}-py3-none-any.whl"
     stage = Path(tempfile.mkdtemp(prefix=f"engine-{version}-", dir=APP))
@@ -102,6 +102,12 @@ def stage_engine(version):
                 ],
                 cwd=tmp,
                 check=True,
+            )
+        if models:
+            import runpy
+
+            runpy.run_path(str(ROOT / "scripts/prepare_models.py"))["prepare"](
+                stage, version
             )
         probe(stage, version)
         return stage
@@ -219,12 +225,16 @@ def install(target, args):
             probe(ENGINE, old)
     if args.plugin_only or (not exists and ENGINE.exists()):
         probe(ENGINE, version)
+        require(
+            not args.models or (ENGINE / "ikas-models/embed/.ready").exists(),
+            "Actualiza primero la bóveda original con los modelos activados.",
+        )
         stage = None
     else:
         require(
             not ENGINE.is_symlink() or ENGINE.exists(), "El enlace del motor está roto"
         )
-        stage = stage_engine(version)
+        stage = stage_engine(version, args.models)
     backup = None
     if exists:
         backup = Path(tempfile.mkdtemp(prefix="backup-", dir=APP))
@@ -282,6 +292,11 @@ def main():
         "--plugin-only",
         action="store_true",
         help="Utilizar el motor de la misma versión ya instalado",
+    )
+    parser.add_argument(
+        "--models",
+        action="store_true",
+        help="Descargar dependencias, Whisper Base y MiniLM desde PyPI y Hugging Face",
     )
     args = parser.parse_args()
     require(sys.version_info >= (3, 12), "Se requiere Python 3.12 o posterior")

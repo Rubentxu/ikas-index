@@ -1,7 +1,6 @@
 import argparse
 import importlib.util
 import json
-import shutil
 import sys
 from pathlib import Path
 
@@ -66,7 +65,9 @@ def main():
         return emit(
             dict(
                 home=str(index.home),
-                commands={s: shutil.which(s) for s in ["yt-dlp", "ffmpeg", "ffprobe"]},
+                commands={
+                    s: source.executable(s) for s in ["yt-dlp", "ffmpeg", "ffprobe"]
+                },
                 faster_whisper=bool(importlib.util.find_spec("faster_whisper")),
                 chat=index.g.chat,
                 embed=index.g.embed,

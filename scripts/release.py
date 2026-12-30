@@ -37,7 +37,9 @@ def archive(dest, files):
         for name, data in sorted(files.items()):
             info = zipfile.ZipInfo(name, (2024, 1, 1, 0, 0, 0))
             info.create_system = 3
-            info.external_attr = (0o100755 if name.endswith(".sh") else 0o100644) << 16
+            info.external_attr = (
+                0o100755 if name.endswith((".sh", "Instalar.py")) else 0o100644
+            ) << 16
             out.writestr(
                 info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9
             )
@@ -85,6 +87,7 @@ def collect():
         ".gitignore",
         "pyproject.toml",
         "install.sh",
+        "Instalar.py",
         "test*.py",
         "benchmark.py",
         "check_mcp.py",
@@ -142,6 +145,7 @@ def release(out):
         "scripts/install.py",
         "scripts/release.py",
         "install.sh",
+        "Instalar.py",
         "docs/INSTALACION.md",
         "ikas_index/__main__.py",
     ):

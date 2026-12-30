@@ -56,6 +56,18 @@ def group(rows):
         yield batch
 
 
+def valid_rows(values, size):
+    if isinstance(values, list):
+        for row in values:
+            if (
+                isinstance(row, list)
+                and len(row) == size
+                and all(isinstance(v, str) for v in row[:-1])
+                and type(row[-1]) in (str, int)
+            ):
+                yield row
+
+
 def analyze(g, rows):
     summaries, points, mentions, edges = [], [], set(), set()
     for batch in group(rows):
@@ -63,11 +75,12 @@ def analyze(g, rows):
             r = g.generate(
                 'Resume los fragmentos numerados. Formato {"summary":"...", "points":["..."], "entities":[["nombre literal","id"]], "relations":[["origen literal","verbo","destino literal","id"]]}. Cada id es la clave del fragmento donde aparecen literalmente sus entidades.',
                 batch,
+                "analysis",
             )
             summaries.append(lines(r["summary"]))
             if not isinstance(r["points"], list):
                 raise ValueError("points debe ser una lista")
-            points.extend(lines(p) for p in r["points"])
+            points.extend(lines(p) for p in r["points"] if isinstance(p, str))
 
             def entity(name, i):
                 name = lines(name).casefold()
@@ -75,9 +88,9 @@ def analyze(g, rows):
                     mentions.add((int(i), name))
                     return name
 
-            for name, i in r["entities"]:
+            for name, i in valid_rows(r.get("entities"), 2):
                 entity(name, i)
-            for a, v, b, i in r["relations"]:
+            for a, v, b, i in valid_rows(r.get("relations"), 4):
                 a, b = entity(a, i), entity(b, i)
                 if a and b and v.strip():
                     edges.add((int(i), a, lines(v)[:80], b))
@@ -371,7 +384,7 @@ class Index:
             if q and v["embed"] == self.g.embed:
                 vec = json.loads(r["vec"])
                 semantic = math.sumprod(q, vec)
-            if lexical or semantic >= 0.35:
+            if lexical or semantic >= (0.45 if self.g.onnx else 0.35):
                 # En empates de cobertura prima el pasaje que desarrolla el término.
                 repeated = sum(
                     min(
@@ -449,20 +462,69 @@ class Index:
         if not self.g.chat:
             return dict(mode="extracts", sources=refs)
         r = self.g.generate(
-            'Responde solo con hechos apoyados por los textos. Formato {"claims":[{"text":"hecho","source":1,"quote":"cita literal"}]}. Si falta evidencia devuelve claims vacío.',
+            'Lee los textos en orden. Respeta las negaciones y correcciones. Busca la frase que responde directamente y cópiala antes de interpretar. Formato {"claims":[{"text":"hecho","source":1,"quote":"cita literal"}]}. Si falta evidencia devuelve claims vacío.',
             dict(
                 question=question,
-                texts={str(i): x["quote"] for i, x in enumerate(refs, 1)},
+                texts={
+                    str(i): x["quote"]
+                    for i, x in sorted(
+                        enumerate(refs, 1), key=lambda p: (p[1]["id"], p[1]["n"])
+                    )
+                },
             ),
+            "claims",
         )
         claims = []
-        for claim in r["claims"]:
+        for claim in r.get("claims") if isinstance(r.get("claims"), list) else []:
+            if (
+                not isinstance(claim, dict)
+                or not all(
+                    isinstance(claim.get(k), str) and claim[k].strip()
+                    for k in ("text", "quote")
+                )
+                or not re.fullmatch(r"[1-9][0-9]?", str(claim.get("source")))
+            ):
+                continue
             n = int(claim["source"])
             quote = claim["quote"].strip()
-            if 1 <= n <= len(refs) and quote and quote in refs[n - 1]["quote"]:
-                claims.append(dict(text=claim["text"], source=n, quote=quote))
+            if (
+                1 <= n <= len(refs)
+                and len(quote) >= 3
+                and quote in refs[n - 1]["quote"]
+            ):
+                claims.append(
+                    dict(
+                        text=refs[n - 1]["quote"],
+                        interpretation=claim["text"],
+                        verified_interpretation=False,
+                        source=n,
+                        quote=quote,
+                    )
+                )
+        return dict(mode="cited" if claims else "extracts", claims=claims, sources=refs)
+
+    def translate(self, id, n: int, language="español"):
+        if not self.g.chat:
+            raise ValueError("Configura IK_CHAT para traducir")
+        if not re.fullmatch(r"[a-zA-ZáéíóúñüÁÉÍÓÚÑÜ -]{2,40}", language):
+            raise ValueError("Idioma no válido")
+        rows = self.fragments(id)
+        if not 0 <= n < len(rows):
+            raise ValueError("Fragmento desconocido")
+        row = rows[n]
+        r = self.g.generate(
+            'You are a professional translator. Translate the entire source text faithfully into the target language, preserving all nouns, ingredients and proper names. Devuelve {"translation":"..."} sin comentarios.',
+            dict(language=language, text=row["body"]),
+            "translation",
+        )
+        if not isinstance(r.get("translation"), str) or not r["translation"].strip():
+            raise ValueError("Traducción vacía")
         return dict(
-            mode="grounded" if claims else "extracts", claims=claims, sources=refs
+            id=id,
+            **row,
+            verified_translation=False,
+            language=language,
+            translation=r["translation"].strip(),
         )
 
     def graph(self, name):
