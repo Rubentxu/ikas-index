@@ -1,0 +1,4 @@
+{"steps":[
+  {"op":"search","args":{"question":"MCP y skills","k":1}},
+  {"op":"window","args":{"id":{"ref":"0.0.id"},"n":{"ref":"0.0.n"},"radius":1}}
+]}

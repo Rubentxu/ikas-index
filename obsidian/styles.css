@@ -1,0 +1,39 @@
+.ikas-panel {
+  max-height: 76vh;
+  overflow: auto;
+}
+.ikas-panel .ik-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.ikas-panel input[type="text"] {
+  width: 100%;
+  margin: 4px 0;
+}
+.ikas-panel article {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+.ikas-panel article p {
+  margin: 6px 0;
+  white-space: pre-wrap;
+}
+.ikas-panel small {
+  color: var(--text-muted);
+}
+.ikas-panel video {
+  width: 100%;
+  max-height: 30vh;
+  position: sticky;
+  top: 0;
+  background: var(--background-primary);
+}
+.ikas-panel .ik-active {
+  background: var(--background-modifier-hover);
+  color: var(--text-accent);
+}
+.ikas-panel pre {
+  white-space: pre-wrap;
+}

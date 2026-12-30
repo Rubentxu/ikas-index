@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+wheel/
+.ruff_cache/
+.venv/
+node_modules/
+*.db*
+.env
+*.mp3
+*.mp4
+*.zip

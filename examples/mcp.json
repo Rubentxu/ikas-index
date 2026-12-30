@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "ikas-index": {
+      "command": "/home/USUARIO/.local/share/ikas-index/venv/bin/ikas-index",
+      "args": ["mcp"],
+      "env": {
+        "IK_HOME": "/RUTA/AL/INDICE/DEL/VAULT",
+        "IK_MCP_COMPACT": "1",
+        "IK_MCP_CURATE": "0"
+      }
+    }
+  }
+}

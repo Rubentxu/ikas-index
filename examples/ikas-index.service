@@ -1,0 +1,10 @@
+[Unit]
+Description=Indexar vídeos de las suscripciones locales
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.config/ikas-index/models.env
+Environment=PATH=%h/.local/share/ikas-index/venv/bin:%h/.local/bin:/usr/local/bin:/usr/bin
+ExecStart=%h/.local/share/ikas-index/venv/bin/ikas-index sync %h/.config/ikas-index/feeds.txt --limit 10
+UMask=0077
+TimeoutStartSec=6h

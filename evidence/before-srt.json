@@ -1,0 +1,122 @@
+[
+  {
+    "question": "sombras suaves",
+    "expected": [
+      78,
+      100
+    ],
+    "start": null,
+    "n": null,
+    "passed": false
+  },
+  {
+    "question": "oclusión ambiental",
+    "expected": [
+      94,
+      120
+    ],
+    "start": null,
+    "n": null,
+    "passed": false
+  },
+  {
+    "question": "renderizado basado en física",
+    "expected": [
+      200,
+      216
+    ],
+    "start": null,
+    "n": null,
+    "passed": false
+  },
+  {
+    "question": "mapas de normales",
+    "expected": [
+      269,
+      325
+    ],
+    "start": null,
+    "n": null,
+    "passed": false
+  },
+  {
+    "question": "instancias de GPU para césped",
+    "expected": [
+      455,
+      470
+    ],
+    "start": 455.0,
+    "n": 57,
+    "passed": true
+  },
+  {
+    "question": "resplandor en objetos emisivos",
+    "expected": [
+      740,
+      758
+    ],
+    "start": null,
+    "n": null,
+    "passed": false
+  },
+  {
+    "question": "MCP y Kubernetes",
+    "expected": [
+      null,
+      null
+    ],
+    "start": null,
+    "n": null,
+    "passed": true
+  },
+  {
+    "question": "soft shadows",
+    "expected": [
+      78,
+      100
+    ],
+    "start": 78.0,
+    "n": 10,
+    "passed": true
+  },
+  {
+    "question": "ambient occlusion",
+    "expected": [
+      94,
+      120
+    ],
+    "start": 94.0,
+    "n": 12,
+    "passed": true
+  },
+  {
+    "question": "physically based rendering",
+    "expected": [
+      200,
+      216
+    ],
+    "start": 207.0,
+    "n": 26,
+    "passed": true
+  },
+  {
+    "question": "GPU instancing grass",
+    "expected": [
+      455,
+      470
+    ],
+    "start": 455.0,
+    "n": 57,
+    "passed": true
+  },
+  {
+    "question": "bloom emissive",
+    "expected": [
+      740,
+      758
+    ],
+    "start": 733.0,
+    "n": 94,
+    "passed": false
+  }
+]

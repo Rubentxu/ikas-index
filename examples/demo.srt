@@ -1,0 +1,11 @@
+1
+00:00:08,000 --> 00:00:13,000
+MCP permite que el agente descubra las herramientas disponibles.
+
+2
+00:01:12,500 --> 00:01:21,000
+Las skills indican cuándo usar cada herramienta de MCP y cómo comprobar el resultado.
+
+3
+00:02:06,000 --> 00:02:14,000
+SQLite guarda los fragmentos junto con el segundo de inicio.

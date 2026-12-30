@@ -1,0 +1,50 @@
+[
+  {
+    "question": "sombras suaves",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=78s"
+  },
+  {
+    "question": "oclusión ambiental",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=94s"
+  },
+  {
+    "question": "renderizado basado en física",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=207s"
+  },
+  {
+    "question": "mapas de normales",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=269s"
+  },
+  {
+    "question": "instancias de GPU para césped",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=455s"
+  },
+  {
+    "question": "resplandor en objetos emisivos",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=749s"
+  },
+  {
+    "question": "MCP y Kubernetes",
+    "url": null
+  },
+  {
+    "question": "soft shadows",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=78s"
+  },
+  {
+    "question": "ambient occlusion",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=94s"
+  },
+  {
+    "question": "physically based rendering",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=207s"
+  },
+  {
+    "question": "GPU instancing grass",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=455s"
+  },
+  {
+    "question": "bloom emissive",
+    "url": "https://www.youtube.com/watch?v=YKhldkWFodg&t=749s"
+  }
+]

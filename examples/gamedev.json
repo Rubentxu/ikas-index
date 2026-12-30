@@ -1,0 +1,9 @@
+{
+  "sombras": "shadows", "suaves": "soft", "oclusión": "occlusion",
+  "ambiental": "ambient", "renderizado": "rendering", "basado": "based",
+  "física": "physically", "mapas": "map", "normales": "normal",
+  "instancias": "instancing", "césped": "grass", "resplandor": "bloom",
+  "objetos": "objects", "emisivos": "emissive", "materiales": "materials",
+  "iluminación": "lighting", "cámara": "camera", "agua": "water",
+  "rendimiento": "performance", "niebla": "fog", "texturas": "textures"
+}
