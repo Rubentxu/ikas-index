@@ -175,3 +175,30 @@ class OperationsTest(unittest.TestCase):
         md = self.x.note(self.x.load(p)["id"])
         self.assertNotIn("![[secret]]", md)
         self.assertNotIn("<img", md)
+
+    def test_questions_tasks_and_quotes(self):
+        body = "1. [ ] ¿Primera? #leer ^xy\n> 2) [ ] ¿Otra? 📅 2027-01-02\n~~~md\n- [ ] ¿Ejemplo?\n~~~\n- [x] ¿Hecho?"
+        self.call(
+            "sync_notes", dict(paths=["q.md"], updates=[dict(path="q.md", body=body)])
+        )
+        self.assertEqual(
+            [x["question"] for x in self.call("questions", {})], ["¿Primera?", "¿Otra?"]
+        )
+
+    def test_empty_reference(self):
+        with self.assertRaisesRegex(ValueError, "Paso 1: Referencia"):
+            self.call(
+                "execute",
+                dict(
+                    steps=[
+                        {"op": "search", "args": {"question": "zzzzzz"}},
+                        {"op": "show", "args": {"id": {"ref": "0.0.id"}}},
+                    ]
+                ),
+            )
+
+    def test_bookmark_preserves_annotation(self):
+        args = dict(id=self.id, n=0, kind="saved")
+        self.call("review", dict(args, value="No perder"))
+        self.call("review", args)
+        self.assertEqual(self.call("bookmarks", {})[0]["annotation"], "No perder")

@@ -263,6 +263,13 @@ class Index:
                 if channel == "Local":
                     channel = doc["channel"]
         if self.exists(key):
+            prev = [(r["start"], r["end"], r["body"]) for r in self.fragments(key)]
+            if prev != [tuple(row) for row in rows]:
+                raise ValueError(
+                    "Conflicto de contenido para "
+                    + key
+                    + ". Se conserva la fuente existente. Importa otra versión sin --url para comparar."
+                )
             return {"id": key, "status": "cached"}
         return self._save(
             dict(
@@ -329,6 +336,8 @@ class Index:
         )
 
     def fragments(self, id):
+        if not self.exists(id):
+            raise ValueError("Vídeo desconocido")
         return [
             dict(x)
             for x in self.db.execute(
@@ -339,18 +348,25 @@ class Index:
     def search(self, question, k=6):
         if not 1 <= k <= 30 or not question.strip():
             raise ValueError("Pregunta vacía o límite fuera de 1..30")
+        return self.ranked(question)[:k]
+
+    def ranked(self, question):
+        if not question.strip():
+            raise ValueError("Pregunta vacía")
         terms = words(question)
         q = self.g.vectors([question])[0]
-        scores, refs = {}, {}
+        scores, refs, matched = {}, {}, {}
         videos = {v["id"]: v for v in self.list()}
         for r in self.db.execute("SELECT * FROM fragment ORDER BY id,n"):
             v = videos[r["id"]]
             key = (r["id"], r["n"])
             tokens = words(r["body"])
-            lexical = sum(
-                term in tokens or bool(self.aliases.get(term, set()) & tokens)
+            matched[key] = {
+                term
                 for term in terms
-            ) / max(1, len(terms))
+                if term in tokens or self.aliases.get(term, set()) & tokens
+            }
+            lexical = len(matched[key]) / max(1, len(terms))
             semantic = 0
             if q and v["embed"] == self.g.embed:
                 vec = json.loads(r["vec"])
@@ -383,6 +399,18 @@ class Index:
                 quote=r["body"],
                 url=url,
             )
+        # Premia términos complementarios separados por cortes de subtítulos.
+        for key in scores:
+            start = refs[key]["start"]
+            if start is None or not matched[key]:
+                continue
+            extra = set()
+            for offset in (-1, 1):
+                neighbor = (key[0], key[1] + offset)
+                other = refs.get(neighbor, {}).get("start")
+                if other is not None and abs(other - start) <= 15:
+                    extra.update(matched[neighbor] - matched[key])
+            scores[key] += min(0.45, len(extra) * 0.25) / max(1, len(terms))
         seeds = sorted(scores, key=scores.get, reverse=True)[:3]
         for key in seeds:
             neighbors = self.db.execute(
@@ -406,7 +434,7 @@ class Index:
                 if other not in scores:
                     scores[other] = 0.1
                     refs[other]["via"] = "shared_entity"
-        return [refs[x] for x in sorted(scores, key=scores.get, reverse=True)[:k]]
+        return [refs[x] for x in sorted(scores, key=scores.get, reverse=True)]
 
     def ask(self, question, k=6):
         refs = self.search(question, k)

@@ -60,6 +60,8 @@ class Operations:
 
     def describe(self, name: str):
         """Obtiene el esquema de una operación."""
+        if name not in self.methods:
+            raise ValueError(f"Operación desconocida: {name}. Consulta discover.")
         f = self.methods[name]
         props = {}
         required = []
@@ -91,7 +93,7 @@ class Operations:
     def discover(self):
         """Lista operaciones, permisos y ejemplos sin volcar datos del usuario."""
         return dict(
-            version="0.3.0",
+            version="0.4.0",
             scope=self.scope,
             operations=sorted(self.methods),
             example=[
@@ -126,26 +128,45 @@ class Operations:
         def resolve(v):
             if not isinstance(v, dict) or set(v) != {"ref"}:
                 return v
+            ref = v["ref"]
+            if not isinstance(ref, str):
+                raise ValueError("ref debe ser texto")
             item = out
-            for part in v["ref"].split("."):
-                if isinstance(item, list) and part.isdecimal():
+            for part in ref.split("."):
+                if (
+                    isinstance(item, list)
+                    and part.isdecimal()
+                    and int(part) < len(item)
+                ):
                     item = item[int(part)]
-                elif isinstance(item, dict):
+                elif isinstance(item, dict) and part in item:
                     item = item[part]
                 else:
-                    raise ValueError("Referencia inválida")
+                    raise ValueError(
+                        f"Referencia {ref} sin resultado. Comprueba los resultados del paso anterior."
+                    )
             return item
 
         for i, s in enumerate(steps):
-            name = s["op"]
-            if (
-                name == "execute"
-                or not self.describe(name)["annotations"]["readOnlyHint"]
-            ):
-                raise ValueError("Las recetas admiten solo lecturas simples")
-            result = self.call(
-                name, {k: resolve(v) for k, v in s.get("args", {}).items()}
-            )
+            try:
+                if (
+                    not isinstance(s, dict)
+                    or not isinstance(s.get("op"), str)
+                    or not isinstance(s.get("args", {}), dict)
+                    or set(s) - {"op", "args"}
+                ):
+                    raise ValueError("Se requiere op y un objeto args opcional")
+                name = s["op"]
+                if (
+                    name == "execute"
+                    or not self.describe(name)["annotations"]["readOnlyHint"]
+                ):
+                    raise ValueError("Las recetas admiten solo lecturas simples")
+                result = self.call(
+                    name, {k: resolve(v) for k, v in s.get("args", {}).items()}
+                )
+            except ValueError as exc:
+                raise ValueError(f"Paso {i}: {exc}") from exc
             out.append(result)
             if len(json.dumps(out)) > 2000000:
                 raise ValueError("Reduce el tamaño de la consulta")

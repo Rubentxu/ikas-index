@@ -6,9 +6,11 @@ import {
   Setting,
   MarkdownView,
   TFile,
+  FileSystemAdapter,
   normalizePath,
 } from "obsidian";
 import { homedir } from "node:os";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { call, Config, insert } from "./bridge";
 const defaults: Config = {
@@ -51,9 +53,17 @@ export default class Ikas extends Plugin {
   running: Promise<void> = Promise.resolve();
   async onload() {
     const stored = this.app.loadLocalStorage("ikas-index-settings");
+    const adapter = this.app.vault.adapter;
+    const vaultKey =
+      adapter instanceof FileSystemAdapter
+        ? createHash("sha256")
+            .update(adapter.getBasePath())
+            .digest("hex")
+            .slice(0, 24)
+        : crypto.randomUUID();
     this.config = {
       ...defaults,
-      home: join(defaults.home, "vaults", crypto.randomUUID()),
+      home: join(defaults.home, "vaults", vaultKey),
       ...stored,
     };
     this.app.saveLocalStorage("ikas-index-settings", this.config);
@@ -61,6 +71,7 @@ export default class Ikas extends Plugin {
     this.addRibbonIcon("book-open", "Ikas Index", () => this.panel());
     for (const [id, name] of Object.entries({
       search: "Buscar o preguntar",
+      setup: "Comprobar instalación y copiar configuración MCP",
       library: "Biblioteca y reproducción",
       capture: "Añadir fuente",
       pending: "Revisar propuestas",
@@ -168,6 +179,9 @@ class Settings extends PluginSettingTab {
   display() {
     const p = this.pluginRef;
     this.containerEl.empty();
+    button(this.containerEl, "Comprobar instalación y configurar MCP", () =>
+      p.panel("setup"),
+    );
     for (const [key, name] of Object.entries({
       bin: "Ejecutable ikas-index · ruta absoluta",
       home: "Índice dedicado a este vault · ruta absoluta",
@@ -203,16 +217,16 @@ class Settings extends PluginSettingTab {
   }
 }
 class Panel extends Modal {
-  view: MarkdownView | null;
+  sourceView: MarkdownView | null;
   result!: HTMLElement;
   query!: HTMLInputElement;
   media?: HTMLVideoElement;
   constructor(
     public plugin: Ikas,
-    public mode: string,
+    public panelMode: string,
   ) {
     super(plugin.app);
-    this.view = this.app.workspace.getActiveViewOfType(MarkdownView);
+    this.sourceView = this.app.workspace.getActiveViewOfType(MarkdownView);
   }
   run(op: string, args: object = {}) {
     return this.plugin.run(op, args);
@@ -228,14 +242,18 @@ class Panel extends Modal {
   onOpen() {
     const root = this.contentEl;
     root.addClass("ikas-panel");
-    root.createEl("h2", { text: "Ikas Index" });
+    this.modalEl?.addClass("ikas-dialog");
+    const header = root.createDiv("ik-header");
+    header.createEl("h2", { text: "Ikas Index" });
+    button(header, "Conexión", () => this.render("setup"));
+    const nav = root.createDiv("ik-nav");
     this.query = field(
       root,
       "Pregunta, tema o URL de YouTube",
-      this.view?.editor.getSelection() || "",
+      this.sourceView?.editor.getSelection() || "",
     );
     const bar = root.createDiv("ik-row");
-    button(bar, "Buscar", () => this.search());
+    button(bar, "Buscar", () => this.search()).classList.add("mod-cta");
     button(bar, "Pregunta", async () => {
       const r = await this.run("ask", { question: this.query.value });
       this.clear();
@@ -249,10 +267,17 @@ class Panel extends Modal {
       await this.run("watch", { question: this.query.value });
       new Notice("Pregunta guardada");
     });
-    button(bar, "Lista · 5 min", async () => {
+    const duration = bar.createEl("select");
+    duration.setAttribute("aria-label", "Duración máxima");
+    for (const minutes of [5, 10, 20, 30, 60])
+      duration.createEl("option", {
+        value: String(minutes * 60),
+        text: minutes + " min",
+      });
+    button(bar, "Crear lista", async () => {
       const r = await this.run("playlist", {
         question: this.query.value,
-        seconds: 300,
+        seconds: Number(duration.value),
       });
       this.clear();
       this.result.createEl("small", {
@@ -268,14 +293,20 @@ class Panel extends Modal {
       bookmarks: "Guardados",
       due: "Repasar",
     }))
-      button(bar, label, () => this.render(key));
+      button(nav, label, () => this.render(key));
     this.result = root.createDiv();
     this.query.onkeydown = (e) => {
       if (e.key === "Enter") this.search().catch(warn);
     };
-    this.render(this.mode).catch(warn);
+    this.render(this.panelMode).catch(warn);
   }
   async search() {
+    if (
+      /^https:\/\/(?:[\w.-]+\.)?(?:youtube\.com|youtu\.be)\//.test(
+        this.query.value,
+      )
+    )
+      return this.render("capture");
     const r = await this.run("recall", { question: this.query.value });
     this.clear();
     for (const note of r.notes) {
@@ -291,8 +322,11 @@ class Panel extends Modal {
   refs(rows: any[]) {
     if (!rows.length)
       this.result.createEl("small", { text: "Sin pasajes de fuentes." });
-    for (const r of rows) {
+    for (const [position, r] of rows.entries()) {
       const a = this.result.createEl("article");
+      a.createEl("small", {
+        text: "[" + (position + 1) + "] " + (r.via ? "Relacionado · " : ""),
+      });
       a.createEl("strong", { text: r.title + " · " + time(r.start) });
       a.createEl("p", { text: r.quote });
       if (r.annotation) a.createEl("p", { text: r.annotation });
@@ -305,10 +339,24 @@ class Panel extends Modal {
           await this.run("resolve", { token: receipt.token, state: "pending" });
         await this.render("pending");
       });
+      button(bar, "Anotar", () => {
+        const note = field(a, "Anotación personal", r.annotation || "");
+        button(a, "Guardar anotación", async () => {
+          await this.run("review", {
+            ...args,
+            kind: "saved",
+            value: note.value,
+          });
+          new Notice("Anotación guardada");
+        });
+        note.focus();
+      });
       button(bar, "Guardar", () =>
-        this.run("review", { ...args, kind: "saved" }).then(
-          () => new Notice("Guardado"),
-        ),
+        this.run("review", {
+          ...args,
+          kind: "saved",
+          value: r.annotation || "",
+        }).then(() => new Notice("Guardado")),
       );
       button(bar, "Visto", async () => {
         await this.run("review", { ...args, kind: "seen" });
@@ -336,6 +384,54 @@ class Panel extends Modal {
   }
   async render(mode: string): Promise<void> {
     this.clear();
+    if (mode === "setup") {
+      const cfg = this.plugin.config;
+      this.result.createEl("h3", { text: "Conexión local" });
+      const report = this.result.createEl("p", { text: "Comprobando motor…" });
+      try {
+        const data = await this.run("discover");
+        const v = this.plugin.manifest.version;
+        report.textContent =
+          "Plugin " +
+          v +
+          " · Motor " +
+          data.version +
+          (data.version === v
+            ? " · Conectado"
+            : " · Actualiza ambos componentes");
+      } catch (e) {
+        report.textContent =
+          "No se pudo iniciar el motor. Revisa la ruta del ejecutable en Ajustes → Ikas Index. " +
+          String(e);
+      }
+      this.result.createEl("small", {
+        text: "El cliente MCP podrá leer las fuentes y las notas autorizadas de este índice. Usa un cliente de confianza.",
+      });
+      const sample = JSON.stringify(
+        {
+          mcpServers: {
+            "ikas-index": {
+              command: cfg.bin,
+              args: ["mcp"],
+              env: {
+                IK_HOME: cfg.home,
+                IK_MCP_COMPACT: "1",
+                IK_MCP_CURATE: "0",
+                IK_GLOSSARY: cfg.glossary,
+              },
+            },
+          },
+        },
+        null,
+        2,
+      );
+      this.result.createEl("pre", { text: sample });
+      button(this.result, "Copiar configuración MCP", async () => {
+        await navigator.clipboard.writeText(sample);
+        new Notice("Configuración copiada");
+      });
+      return;
+    }
     if (mode === "search") {
       if (
         /^https:\/\/(?:[\w.-]+\.)?(?:youtube\.com|youtu\.be)\//.test(
@@ -344,6 +440,11 @@ class Panel extends Modal {
       )
         return this.render("capture");
       if (this.query.value) return this.search();
+      this.result.createEl("h3", { text: "Busca una idea o añade una fuente" });
+      this.result.createEl("p", {
+        text: "Selecciona un pasaje en una nota para buscar su procedencia. También puedes importar un archivo o pegar una URL de YouTube.",
+      });
+      button(this.result, "Añadir fuente", () => this.render("capture"));
       this.query.focus();
       return;
     }
@@ -351,6 +452,7 @@ class Panel extends Modal {
       this.result.createEl("p", {
         text: "Pega la URL arriba para inspeccionar o encolar. También puedes importar un archivo local. Si indicas una URL al importar, se asociará al mismo vídeo.",
       });
+      if (!/^https:\/\//.test(this.query.value)) this.query.value = "";
       const url = () => this.query.value.trim();
       button(this.result, "Inspeccionar", async () => {
         const d = await this.run("inspect", { url: url() });
@@ -371,6 +473,25 @@ class Panel extends Modal {
         this.result,
         "Ruta absoluta de TXT, SRT, VTT, MD, PDF o multimedia",
       );
+      const adapter = this.app.vault.adapter;
+      if (adapter instanceof FileSystemAdapter) {
+        const select = this.result.createEl("select");
+        select.createEl("option", {
+          value: "",
+          text: "Elegir un archivo del vault…",
+        });
+        for (const f of this.app.vault
+          .getFiles()
+          .filter((f) =>
+            /^(srt|vtt|txt|md|pdf|mp3|wav|webm|mp4|ogg|m4a|opus|mkv)$/i.test(
+              f.extension,
+            ),
+          ))
+          select.createEl("option", { text: f.path, value: f.path });
+        select.onchange = () => {
+          path.value = select.value ? adapter.getFullPath(select.value) : "";
+        };
+      }
       button(this.result, "Importar", async () => {
         await this.run("load", {
           path: path.value,
@@ -463,7 +584,7 @@ class Panel extends Modal {
         this.refs(q.sources);
       }
     if (mode === "pending") {
-      const view = this.view,
+      const view = this.sourceView,
         original = view?.editor.getValue(),
         pos = view?.editor.getCursor("to"),
         file = view?.file;
@@ -525,17 +646,22 @@ class Panel extends Modal {
     let active = -1;
     const nodes = rows.map((r: any, i: number) => {
       const a = this.result.createEl("article");
-      button(a, time(r.start), async () => {
+      const seek = button(a, time(r.start), async () => {
         if (media.src && r.start !== null) {
           media.currentTime = r.start;
           await media.play();
-        } else if (doc.url)
+        } else if (!doc.url)
+          new Notice(
+            "Selecciona un archivo multimedia del vault para reproducir este pasaje",
+          );
+        else
           window.open(
             doc.url + "&t=" + Math.floor(r.start || 0) + "s",
             "_blank",
             "noopener",
           );
       });
+      if (!doc.url && r.start === null) seek.disabled = true;
       a.createSpan({ text: " " + r.body });
       button(a, "Marcar", () =>
         this.run("review", { id: doc.id, n: r.n, kind: "saved" }).then(

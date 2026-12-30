@@ -26,7 +26,7 @@ def dispatch(ops, msg):
             if ver in ["2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25"]
             else "2025-06-18",
             capabilities={"tools": {}},
-            serverInfo=dict(name="ikas-index", version="0.3.0"),
+            serverInfo=dict(name="ikas-index", version="0.4.0"),
         )
     elif method == "ping":
         reply["result"] = {}
@@ -39,6 +39,18 @@ def dispatch(ops, msg):
         else:
             try:
                 result = ops.call(name, args)
+                if name == "discover":
+                    recipes = sorted(
+                        n
+                        for n in ops.methods
+                        if n != "execute"
+                        and ops.describe(n)["annotations"]["readOnlyHint"]
+                    )
+                    result.update(
+                        direct_operations=sorted(names),
+                        recipe_operations=recipes,
+                        operations=sorted(set(names) | set(recipes)),
+                    )
                 reply["result"] = dict(
                     content=[
                         dict(type="text", text=json.dumps(result, ensure_ascii=False))

@@ -80,7 +80,7 @@ class Library:
                 self.db.execute("DELETE FROM reviews WHERE id=? AND n=?", (id, n))
             else:
                 self.db.execute(
-                    "INSERT OR REPLACE INTO reviews VALUES(?,?,?,?)",
+                    "INSERT INTO reviews VALUES(?,?,?,?) ON CONFLICT(id,n,kind) DO UPDATE SET value=excluded.value WHERE excluded.value<>''",
                     (id, n, kind, value),
                 )
         return dict(id=id, n=n, status=kind)
@@ -108,7 +108,7 @@ class Library:
         used = 0
         clips = []
         known = set()
-        for ref in self.index.search(question, 30):
+        for ref in self.index.ranked(question):
             if (
                 ref.get("via")
                 or (ref["id"], ref["n"]) in skip
@@ -126,6 +126,8 @@ class Library:
                 clips.append(ref)
                 known.add(tokens)
                 used += duration
+                if len(clips) == 30:
+                    break
         return dict(clips=clips, seconds=round(used, 3), budget=seconds)
 
     def watch(self, question: str, remove: bool = False):
@@ -143,19 +145,26 @@ class Library:
 
     def digest(self):
         """Reevalúa preguntas guardadas contra los pasajes aún sin revisar."""
-        return [
-            dict(
-                question=q[0],
-                sources=[
-                    r
-                    for r in self.index.search(q[0], 15)
-                    if not r.get("via")
-                    and not self.db.execute(
-                        "SELECT 1 FROM reviews WHERE id=? AND n=? AND kind in ('seen','hidden')",
-                        (r["id"], r["n"]),
-                    ).fetchone()
-                ][:3],
+        from itertools import islice
+
+        skip = set(
+            map(
+                tuple,
+                self.db.execute(
+                    "SELECT id,n FROM reviews WHERE kind IN ('seen','hidden')"
+                ),
             )
+        )
+
+        def fresh(question):
+            return (
+                r
+                for r in self.index.ranked(question)
+                if not r.get("via") and (r["id"], r["n"]) not in skip
+            )
+
+        return [
+            dict(question=q[0], sources=list(islice(fresh(q[0]), 3)))
             for q in self.db.execute("SELECT question FROM watches")
         ]
 

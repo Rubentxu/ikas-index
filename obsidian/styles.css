@@ -37,3 +37,54 @@
 .ikas-panel pre {
   white-space: pre-wrap;
 }
+.modal.ikas-dialog {
+  width: min(760px, 92vw);
+}
+.ikas-panel .ik-header,
+.ikas-panel .ik-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ikas-panel .ik-header {
+  justify-content: space-between;
+  margin: 0 18px 12px 0;
+}
+.ikas-panel .ik-header h2 {
+  margin: 0;
+}
+.ikas-panel .ik-nav {
+  margin: 8px 0 14px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  padding-bottom: 8px;
+}
+.ikas-panel .ik-nav button {
+  background: transparent;
+  box-shadow: none;
+  padding: 4px 8px;
+  color: var(--text-muted);
+}
+.ikas-panel .ik-nav button:hover,
+.ikas-panel .ik-nav button:focus-visible {
+  color: var(--text-accent);
+  background: var(--background-modifier-hover);
+}
+.ikas-panel article small {
+  color: var(--text-accent);
+}
+.ikas-panel select {
+  max-width: 100%;
+}
+.ikas-panel article {
+  padding: 14px 5px;
+}
+.ikas-panel article .ik-row {
+  margin-bottom: 0;
+}
+.ikas-panel .ik-active {
+  border-inline-start: 3px solid var(--interactive-accent);
+}
+.ikas-panel pre {
+  overflow-wrap: anywhere;
+}

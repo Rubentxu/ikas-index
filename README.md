@@ -1,6 +1,8 @@
-# Ikas Index 0.3.0
+# Ikas Index 0.4.0
 
 Biblioteca local consultable desde Obsidian, CLI, SDK Python y MCP. Guarda las fuentes en SQLite. Elige qué fragmentos pasan a tus notas. Los agentes pueden preparar propuestas y el usuario decide qué insertar.
+
+[Guía de instalación y actualización](docs/INSTALACION.md) · [Qué funciona y qué falta](docs/ALCANCE.md) · [Resultados de escritorio y agentes](docs/PRUEBAS.md)
 
 ## Instalación en Linux
 
@@ -8,11 +10,12 @@ Necesitas Python 3.12 o posterior con venv, SQLite con FTS5 y Obsidian de escrit
 
 ```bash
 bash install.sh "/ruta/absoluta/al/vault"
+bash install.sh --check "/ruta/absoluta/al/vault"
 ```
 
-El instalador usa el entorno dedicado de ~/.local/share/ikas-index/venv, instala la rueda local y copia tres ficheros en .obsidian/plugins/ikas-index. Si ya hay un plugin en esa ruta se detiene. Desde un clon Git se construye el paquete desde el código fuente. No activa plugins ni cambia las políticas de Obsidian. En Flatpak el proceso debe tener permiso para acceder al ejecutable y al índice. El funcionamiento bajo Flatpak está pendiente de validación.
+El instalador usa el entorno dedicado de ~/.local/share/ikas-index/venv, instala la rueda local y copia tres ficheros en .obsidian/plugins/ikas-index. Si ya hay un plugin en esa ruta se detiene. Desde un clon Git se construye el paquete desde el código fuente con setuptools y wheel. Para una versión anterior usa --update antes de la ruta. Para restaurarla usa --rollback. No activa plugins ni cambia las políticas de Obsidian. En Flatpak el proceso debe tener permiso para acceder al ejecutable y al índice. El funcionamiento bajo Flatpak está pendiente de validación.
 
-1. Abre los ajustes de Obsidian, activa Ikas Index en los plugins de la comunidad y comprueba la ruta del ejecutable. El índice por defecto es privado para ese vault. Para compartirlo con CLI y MCP usa la misma ruta en IK_HOME.
+1. Abre los ajustes de Obsidian, activa Ikas Index en los plugins de la comunidad y comprueba la ruta del ejecutable. El índice por defecto es privado para ese vault. Abre **Conexión** para comprobar la versión y copiar la configuración MCP de lectura. Para compartir el índice con la CLI usa la misma ruta en IK_HOME.
 2. En la paleta elige **Ikas Index → Añadir fuente**. Deja vacía la URL e importa la ruta absoluta de examples/demo.srt. Abre una nota Markdown y selecciona «MCP y skills».
 3. En el menú contextual elige **Buscar en Ikas Index**. El resultado esperado empieza en 01:12. Pulsa **Citar**, revisa el texto y confirma el destino. Si modificas la nota durante la revisión, el plugin rechaza la inserción. Para deshacer usa la acción normal del editor.
 4. En **Biblioteca** puedes crear una ficha después de revisar el Markdown. Se crea Ikas/ID.md sin sobrescribir ficheros. **Crear vista de biblioteca** genera Ikas/Biblioteca.base para el plugin Bases. La vista solo incluye las fichas que decidas guardar.

@@ -82,7 +82,7 @@ class Study:
         original = self.lib.window(id, n, 0)[0]
         return [
             r
-            for r in self.lib.index.search(original["quote"], 30)
+            for r in self.lib.index.ranked(original["quote"])
             if r["id"] != id and not r.get("via")
         ][:6]
 
@@ -90,8 +90,25 @@ class Study:
         """Encuentra tareas Markdown abiertas con signo de interrogación en las notas autorizadas."""
         import re
 
-        return [
-            dict(path=row["path"], question=q)
-            for row in self.db.execute("SELECT path,body FROM notes")
-            for q in re.findall(r"(?m)^\s*[-*] \[ \] (.+\?)\s*$", row["body"])
-        ][:100]
+        out = []
+        for path, body in self.db.execute("SELECT path,body FROM notes ORDER BY path"):
+            fence = None
+            for line in body.splitlines():
+                line = re.sub(r"^(?:[ \t]*>[ \t]?)*", "", line).strip()
+                if fence:
+                    if re.fullmatch(fence[0] + "{" + str(len(fence)) + ",}", line):
+                        fence = None
+                    continue
+                opener = re.match(r"(```+|~~~+)", line)
+                if opener:
+                    fence = opener[1]
+                    continue
+                task = re.fullmatch(
+                    r"(?:[-*+]|\d+[.)])\s+\[ \]\s+(.+\?)(?:\s+(?:[#^]\S+|[📅⏳🛫]\s*\d{4}-\d{2}-\d{2}))*",
+                    line,
+                )
+                if task:
+                    out.append(dict(path=path, question=task[1]))
+                    if len(out) == 100:
+                        return out
+        return out

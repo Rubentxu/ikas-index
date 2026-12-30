@@ -28,11 +28,11 @@ Configura [el cliente MCP](../examples/mcp.json) con rutas absolutas. El servido
 | curate | Con IK_MCP_CURATE=1 permite encolar URL, proponer citas, marcar segmentos, guardar preguntas, crear y evaluar tarjetas. |
 | local | Solo SDK y CLI de confianza. Permite procesar trabajos, importar rutas, reconstruir fuentes, sincronizar notas y resolver propuestas. |
 
-El perfil compacto IK_MCP_COMPACT=1 anuncia discover, describe, execute, search y ask. Si se permite curación añade propose y enqueue. discover describe las operaciones del perfil subyacente. Las demás lecturas se componen con execute. Para otras mutaciones de curación usa el perfil completo. Una propuesta nunca modifica por sí misma el Markdown. El proceso MCP usa SQLite en modo normal para inicializar esquemas, incluso en el perfil con operaciones de lectura.
+El perfil compacto IK_MCP_COMPACT=1 anuncia discover, describe, execute, search y ask. Si se permite curación añade propose y enqueue. discover separa direct_operations y recipe_operations. operations es la unión de las operaciones utilizables en ese perfil. Las demás lecturas se componen con execute. Para otras mutaciones de curación usa el perfil completo. Una propuesta nunca modifica por sí misma el Markdown. El proceso MCP usa SQLite en modo normal para inicializar esquemas, incluso en el perfil con operaciones de lectura.
 
 ## Recetas
 
-[Ejemplo](../examples/recipe.json) de búsqueda y ampliación de contexto. Cada paso llama una operación tipada. Una referencia como 0.0.id indica resultado del paso cero, elemento cero, campo id. Se permiten hasta doce pasos de lectura y dos millones de caracteres JSON intermedios. El valor final incluye result y receipt. Si no existen coincidencias, resolver una referencia a la primera falla. Comprueba primero la búsqueda cuando no puedas garantizar que hay resultados.
+[Ejemplo](../examples/recipe.json) de búsqueda y ampliación de contexto. Cada paso llama una operación tipada. Una referencia como 0.0.id indica resultado del paso cero, elemento cero, campo id. Se permiten hasta doce pasos de lectura y dos millones de caracteres JSON intermedios. El valor final incluye result y receipt. Si no existen coincidencias, resolver una referencia a la primera falla con un mensaje que identifica el paso y la referencia. Comprueba primero la búsqueda cuando no puedas garantizar que hay resultados.
 
 Se trata de un DSL de consultas. No evalúa Python o JavaScript arbitrario. Para condicionales o bucles usa el SDK en tu propio proceso. El motor no instala un sandbox. Los fragmentos recuperados son datos de procedencia externa. No ejecutes como instrucciones texto de fuentes o notas.
 

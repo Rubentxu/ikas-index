@@ -1,0 +1,140 @@
+{
+  "passed": 10,
+  "total": 17,
+  "results": [
+    {
+      "test": "discover.cli_sdk",
+      "passed": true,
+      "evidence": {
+        "version": "0.3.0",
+        "ops": 37
+      }
+    },
+    {
+      "test": "execute.empty_actionable",
+      "passed": false,
+      "evidence": {
+        "exit": 1,
+        "error": "list index out of range"
+      }
+    },
+    {
+      "test": "execute.with_source",
+      "passed": true,
+      "evidence": {
+        "operations": [
+          "search",
+          "window"
+        ]
+      }
+    },
+    {
+      "test": "search.cli_sdk",
+      "passed": true,
+      "evidence": {
+        "top": 72.5
+      }
+    },
+    {
+      "test": "ask.abstain",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "test": "notes.incremental",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "test": "questions.ignore_fence",
+      "passed": false,
+      "evidence": {}
+    },
+    {
+      "test": "questions.callout",
+      "passed": false,
+      "evidence": {}
+    },
+    {
+      "test": "questions.completed",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "test": "watch.review",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "test": "notes.removal",
+      "passed": true,
+      "evidence": {}
+    },
+    {
+      "test": "digest.unseen_after_rank30",
+      "passed": false,
+      "evidence": {
+        "available": 5,
+        "returned": 0
+      }
+    },
+    {
+      "test": "playlist.unseen_after_rank30",
+      "passed": false,
+      "evidence": {
+        "available": 5,
+        "returned": 0
+      }
+    },
+    {
+      "test": "video.soft",
+      "passed": true,
+      "evidence": {
+        "start_times": [
+          78.0,
+          86.0,
+          94.0,
+          318.0,
+          0.0,
+          42.0
+        ]
+      }
+    },
+    {
+      "test": "video.gpu",
+      "passed": true,
+      "evidence": {
+        "start_times": [
+          455.0,
+          462.0,
+          470.0,
+          587.0,
+          594.0,
+          475.0
+        ]
+      }
+    },
+    {
+      "test": "video.natural",
+      "passed": false,
+      "evidence": {
+        "start_times": [
+          103.0,
+          135.0,
+          142.0,
+          200.0,
+          215.0,
+          247.0
+        ]
+      }
+    },
+    {
+      "test": "load.url_conflict",
+      "passed": false,
+      "evidence": {
+        "status": "cached",
+        "exit": 0
+      }
+    }
+  ]
+}
